@@ -3,32 +3,38 @@ import pendulum
 import subprocess
 import os
 from pathlib import Path
-from aoc.script import Script
+import aoc.languages
 import aoc.paths
-import pendulum
 
 
 @click.command()
 @click.option("-y", "--year", type=str)
 @click.option("-d", "--day", type=str)
-def new(year: str, day: str):
+@click.option(
+    "-l", "--lang", type=str, help="python, rust, go or haskell. Defaults to $AOC_LANG."
+)
+def new(year: str, day: str, lang: str):
     """Create new script for AOC"""
+
+    language = aoc.languages.get(lang)
 
     if not year:
         year = click.prompt(f"Year", default=_get_year())
 
     if not day:
-        day = click.prompt(f"Day", default=_get_day(year))
+        day = click.prompt(f"Day", default=_get_day(year, language))
 
     # Create the script
-    script_file = _new_script(year=year, day=day)
+    script_file = _new_script(year=year, day=day, language=language)
+    language.scaffold(script_file.parent)
     print(f"Created script {script_file}!")
 
-    # Create the test file
+    # Create the test file. It's shared by every language, so don't clobber it.
     test_file = script_file.parent / "tests.toml"
-    test_file.write_text(
-        (aoc.paths.AOC_PKG / "templates" / "script" / test_file.name).read_text()
-    )
+    if not test_file.exists():
+        test_file.write_text(
+            (aoc.paths.AOC_PKG / "templates" / "script" / test_file.name).read_text()
+        )
 
     if "EDITOR" in os.environ:
         subprocess.Popen(
@@ -55,33 +61,42 @@ def _get_year() -> int:
     return int(os.environ.get("AOC_YEAR", 0)) or now.year
 
 
-def _get_day(year: str) -> str:
-    year_dir = Path(__file__).parent.parent.parent.parent / str(year)
+def _get_day(year: str, language: aoc.languages.Language) -> str:
+    """
+    The first day this year without a solution in `language` (so porting a year to a
+    new language walks through it in order), otherwise the day after the latest one.
+    """
+    year_dir = aoc.paths.TOP_LEVEL / str(year)
 
-    if not year_dir.exists():
+    days = sorted(int(p.name) for p in year_dir.glob("*") if p.name.isdigit())
+    if not days:
         return "1"
-    else:
-        return str(max([int(p.stem) for p in year_dir.iterdir()]) + 1)
+
+    for d in days:
+        if not language.solution_file(year_dir / str(d).zfill(2)).exists():
+            return str(d)
+
+    return str(days[-1] + 1)
 
 
-def _new_script(year: str, day: str, overwrite: bool = False) -> Path:
+def _new_script(
+    year: str, day: str, language: aoc.languages.Language, overwrite: bool = False
+) -> Path:
     day = day.zfill(2)
 
-    script = Script.from_year_day(year=year, day=day)
-    script_dir = script.path.parent
+    script_dir = aoc.paths.TOP_LEVEL / str(year) / day
+    script = language.solution_file(script_dir)
 
-    if script_dir.exists() and not overwrite:
+    if script.exists() and not overwrite:
         if pendulum.now() < pendulum.datetime(year=int(year), month=12, day=int(day)):
             print("Allow override of solution file, because script date in the future")
         else:
-            raise RuntimeError(f"Script already exists for {year}-{day}!!!")
+            raise RuntimeError(f"{language.name} script already exists for {year}-{day}!!!")
 
     script_dir.mkdir(parents=True, exist_ok=True)
 
-    script.path.touch(exist_ok=True)
-
-    script.path.write_text(
-        (aoc.paths.AOC_PKG / "templates" / "script" / script.path.name).read_text()
+    script.write_text(
+        (aoc.paths.AOC_PKG / "templates" / "script" / script.name).read_text()
     )
 
-    return script.path
+    return script

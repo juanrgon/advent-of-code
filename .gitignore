@@ -142,3 +142,10 @@ cython_debug/
 .status.yaml
 
 .python-version
+
+# Advent of Code
+.answers.yaml
+
+# Multi-language build output
+/target/
+/.build/

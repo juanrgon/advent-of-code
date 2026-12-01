@@ -102,17 +102,17 @@ def _download_input(script) -> tuple[str, bool]:
 
 
 def _html_to_markdown(_html):
-    _html = re.sub("<p>(?P<text>.*?)</p>", "\n\g<text>\n", _html)
-    _html = re.sub("<em>(?P<text>.*?)</em>", "**\g<text>**", _html)
+    _html = re.sub("<p>(?P<text>.*?)</p>", r"\n\g<text>\n", _html)
+    _html = re.sub("<em>(?P<text>.*?)</em>", r"**\g<text>**", _html)
     _html = _html.replace("<ul>", "")
     _html = _html.replace("</ul>", "")
-    _html = re.sub("<li>(?P<text>.*?)</li>", "- \g<text>", _html)
-    _html = re.sub("<code>(?P<text>.*?)</code>", "`\g<text>`", _html)
-    _html = re.sub("<h2.*?>(?P<text>.*?)</h2>", "## \g<text>\n\n", _html)
-    _html = re.sub("<span .*?>(?P<text>.*?)</span>", "\g<text>", _html)
+    _html = re.sub("<li>(?P<text>.*?)</li>", r"- \g<text>", _html)
+    _html = re.sub("<code>(?P<text>.*?)</code>", r"`\g<text>`", _html)
+    _html = re.sub("<h2.*?>(?P<text>.*?)</h2>", r"## \g<text>\n\n", _html)
+    _html = re.sub("<span .*?>(?P<text>.*?)</span>", r"\g<text>", _html)
     _html = re.sub(
         "<pre><code>(?P<code>.*?)</code></pre>",
-        "\n```\n\g<code>```\n",
+        r"\n```\n\g<code>```\n",
         _html,
         flags=re.DOTALL,
     )
