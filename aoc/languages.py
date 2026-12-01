@@ -13,7 +13,6 @@ The per-language helper libraries (rust/aoc, go/aoc, gleam/src/aoc.gleam) implem
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -87,8 +86,11 @@ class Go(Language):
 
 class Gleam(Language):
     """
-    Gleam modules have to live in a project's src/, so the day's main.gleam is copied
+    Gleam modules have to live in a project's src/, so the day's main.gleam is symlinked
     into gleam/src/ as a module named after the day, built, and run on the BEAM.
+
+    Open the day through the symlink (gleam/src/y2024d06.gleam) to get the language
+    server, since it only understands files inside a project.
     """
 
     name = "gleam"
@@ -97,12 +99,7 @@ class Gleam(Language):
 
     def build(self, day_dir: Path) -> list[str]:
         project = TOP / "gleam"
-        module = _slug(day_dir)
-        src = project / "src"
-        # Only build this day, so a half-finished copy of another day can't break it.
-        for old in src.glob("y*d*.gleam"):
-            old.unlink()
-        shutil.copyfile(self.solution_file(day_dir), src / f"{module}.gleam")
+        module = self._link(day_dir)
         _check(["gleam", "build", "--no-print-progress"], cwd=project)
 
         # A panic still prints its message; just don't leave erl_crash.dump around.
@@ -111,6 +108,20 @@ class Gleam(Language):
             cmd += ["-pa", str(ebin)]
         # The runner appends the part, which lands after -extra.
         return cmd + ["-eval", f"{module}:main(), halt().", "-extra"]
+
+    def scaffold(self, day_dir: Path) -> None:
+        self._link(day_dir)
+
+    def _link(self, day_dir: Path) -> str:
+        """Symlink the day's main.gleam into gleam/src/ and return the module name."""
+        src = TOP / "gleam" / "src"
+        module = _slug(day_dir)
+        # Only link this day, so a half-finished other day can't break the build.
+        for old in src.glob("y*d*.gleam"):
+            old.unlink()
+        target = os.path.relpath(self.solution_file(day_dir), src)
+        (src / f"{module}.gleam").symlink_to(target)
+        return module
 
 
 LANGUAGES: list[Language] = [Python(), Rust(), Go(), Gleam()]

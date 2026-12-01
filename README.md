@@ -55,7 +55,7 @@ accepted instead of submitting.
 | Python | `aoc/` | `@aoc.solution` decorators (unchanged) |
 | Rust | `rust/aoc` | cargo. Each day is a `[[bin]]` in the root `Cargo.toml` (added by `aoc new`) |
 | Go | `go/aoc` | `go build` against the root `go.mod` |
-| Gleam | `gleam/src/aoc.gleam` | `brew install gleam` (pulls in Erlang). `aoc run` copies the day's `main.gleam` into the `gleam/` project as module `y2024d06`, builds it, and runs it on the BEAM. Only `gleam_stdlib` |
+| Gleam | `gleam/src/aoc.gleam` | `brew install gleam` (pulls in Erlang). `aoc new` and `aoc run` symlink the day's `main.gleam` into the `gleam/` project as `gleam/src/y2024d06.gleam`, build it, and run it on the BEAM. Edit the day through that symlink to get the Gleam language server. Only `gleam_stdlib` |
 
 Compiled solutions follow one rule: `solution <part> < input` prints the answer on the
 last line of stdout. Anything printed before that shows up as dimmed debug output.
