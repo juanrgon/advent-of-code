@@ -35,6 +35,16 @@ aoc run -y 2024 -d 6 -l gleam -p 2 --no-submit
 export AOC_LANG=go                   # default language for new/run
 ```
 
+Settings can also go in a `.env` file at the top of the repo (gitignored). Variables
+already set in your shell win over the file.
+
+```sh
+# .env
+ADVENT_OF_CODE_COOKIE=<session cookie from adventofcode.com>
+AOC_LANG=gleam
+AOC_YEAR=2026
+```
+
 `aoc run` works out the year/day from the folder you're in, or uses the latest day that
 has a solution in that language. If a puzzle is already solved (say you're porting
 an old Python solution to Rust), it checks your answer against the one adventofcode.com
