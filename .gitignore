@@ -149,3 +149,5 @@ cython_debug/
 # Multi-language build output
 /target/
 /.build/
+/gleam/build/
+/gleam/src/y*d*.gleam

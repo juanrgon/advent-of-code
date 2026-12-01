@@ -12,7 +12,7 @@ This repo holds my solutions.
 
 ## Languages
 
-Solutions can be written in Python, Rust, Go, or Haskell. Every day's folder is shared,
+Solutions can be written in Python, Rust, Go, or Gleam. Every day's folder is shared,
 so the input, the prompt, and the examples in `tests.toml` are reused by every language:
 
 ```
@@ -23,7 +23,7 @@ so the input, the prompt, and the examples in `tests.toml` are reused by every l
 ├── main.py
 ├── main.rs
 ├── main.go
-└── Main.hs
+└── main.gleam
 ```
 
 ```sh
@@ -31,7 +31,7 @@ uv tool install -e .
 
 aoc new -l rust                      # scaffold the next day (or the next un-ported day)
 aoc run -l rust                      # build, run tests.toml, run the input, submit
-aoc run -y 2024 -d 6 -l haskell -p 2 --no-submit
+aoc run -y 2024 -d 6 -l gleam -p 2 --no-submit
 export AOC_LANG=go                   # default language for new/run
 ```
 
@@ -45,7 +45,7 @@ accepted instead of submitting.
 | Python | `aoc/` | `@aoc.solution` decorators (unchanged) |
 | Rust | `rust/aoc` | cargo. Each day is a `[[bin]]` in the root `Cargo.toml` (added by `aoc new`) |
 | Go | `go/aoc` | `go build` against the root `go.mod` |
-| Haskell | `haskell/AOC.hs` | plain `ghc -O2`. GHC boot packages only (containers, parsec, text, mtl) |
+| Gleam | `gleam/src/aoc.gleam` | `brew install gleam` (pulls in Erlang). `aoc run` copies the day's `main.gleam` into the `gleam/` project as module `y2024d06`, builds it, and runs it on the BEAM. Only `gleam_stdlib` |
 
 Compiled solutions follow one rule: `solution <part> < input` prints the answer on the
 last line of stdout. Anything printed before that shows up as dimmed debug output.

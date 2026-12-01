@@ -7,12 +7,13 @@ Python runner can drive them:
 
     <solution binary> <part> < input   ->   answer on the last line of stdout
 
-The per-language helper libraries (rust/aoc, go/aoc, haskell/AOC.hs) implement that.
+The per-language helper libraries (rust/aoc, go/aoc, gleam/src/aoc.gleam) implement that.
 """
 
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -84,32 +85,35 @@ class Go(Language):
         return [str(out)]
 
 
-class Haskell(Language):
-    name = "haskell"
-    filename = "Main.hs"
-    aliases = ("hs",)
+class Gleam(Language):
+    """
+    Gleam modules have to live in a project's src/, so the day's main.gleam is copied
+    into gleam/src/ as a module named after the day, built, and run on the BEAM.
+    """
+
+    name = "gleam"
+    filename = "main.gleam"
+    aliases = ("gl",)
 
     def build(self, day_dir: Path) -> list[str]:
-        out_dir = BUILD_DIR / "haskell" / _slug(day_dir)
-        out_dir.mkdir(parents=True, exist_ok=True)
-        exe = out_dir / "main"
-        _check(
-            [
-                "ghc",
-                "-O2",
-                "-v0",
-                f"-i{TOP / 'haskell'}",
-                "-outputdir",
-                str(out_dir),
-                "-o",
-                str(exe),
-                str(self.solution_file(day_dir)),
-            ]
-        )
-        return [str(exe)]
+        project = TOP / "gleam"
+        module = _slug(day_dir)
+        src = project / "src"
+        # Only build this day, so a half-finished copy of another day can't break it.
+        for old in src.glob("y*d*.gleam"):
+            old.unlink()
+        shutil.copyfile(self.solution_file(day_dir), src / f"{module}.gleam")
+        _check(["gleam", "build", "--no-print-progress"], cwd=project)
+
+        # A panic still prints its message; just don't leave erl_crash.dump around.
+        cmd = ["erl", "-noshell", "-env", "ERL_CRASH_DUMP_SECONDS", "0"]
+        for ebin in sorted((project / "build" / "dev" / "erlang").glob("*/ebin")):
+            cmd += ["-pa", str(ebin)]
+        # The runner appends the part, which lands after -extra.
+        return cmd + ["-eval", f"{module}:main(), halt().", "-extra"]
 
 
-LANGUAGES: list[Language] = [Python(), Rust(), Go(), Haskell()]
+LANGUAGES: list[Language] = [Python(), Rust(), Go(), Gleam()]
 
 
 def get(name: str | None) -> Language:
@@ -125,7 +129,7 @@ def _slug(day_dir: Path) -> str:
     return f"y{day_dir.parent.name}d{day_dir.name.zfill(2)}"
 
 
-def _check(cmd: list[str]) -> None:
+def _check(cmd: list[str], cwd: Path = TOP) -> None:
     # Compiler output streams straight to the terminal.
-    if subprocess.run(cmd, cwd=TOP).returncode != 0:
+    if subprocess.run(cmd, cwd=cwd).returncode != 0:
         raise click.ClickException(f"Build failed: {' '.join(cmd)}")
