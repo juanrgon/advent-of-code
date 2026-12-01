@@ -9,3 +9,44 @@ Advent of Code is an Advent calendar of small programming puzzles for a variety 
 You don't need a computer science background to participate - just a little programming knowledge and some problem solving skills will get you pretty far. Nor do you need a fancy computer; every problem has a solution that completes in at most 15 seconds on ten-year-old hardware.
 
 This repo holds my solutions.
+
+## Languages
+
+Solutions can be written in Python, Rust, Go, or Haskell. Every day's folder is shared,
+so the input, the prompt, and the examples in `tests.toml` are reused by every language:
+
+```
+2024/06/
+├── input        # downloaded once
+├── readme.md    # the prompt
+├── tests.toml   # examples, checked before the real input
+├── main.py
+├── main.rs
+├── main.go
+└── Main.hs
+```
+
+```sh
+pip install -e .
+
+aoc new -l rust                      # scaffold the next day (or the next un-ported day)
+aoc run -l rust                      # build, run tests.toml, run the input, submit
+aoc run -y 2024 -d 6 -l haskell -p 2 --no-submit
+export AOC_LANG=go                   # default language for new/run
+```
+
+`aoc run` works out the year/day from the folder you're in, or uses the latest day that
+has a solution in that language. If a puzzle is already solved (say you're porting
+an old Python solution to Rust), it checks your answer against the one adventofcode.com
+accepted instead of submitting.
+
+| Language | Helpers | Toolchain |
+| --- | --- | --- |
+| Python | `aoc/` | `@aoc.solution` decorators (unchanged) |
+| Rust | `rust/aoc` | cargo. Each day is a `[[bin]]` in the root `Cargo.toml` (added by `aoc new`) |
+| Go | `go/aoc` | `go build` against the root `go.mod` |
+| Haskell | `haskell/AOC.hs` | plain `ghc -O2`. GHC boot packages only (containers, parsec, text, mtl) |
+
+Compiled solutions follow one rule: `solution <part> < input` prints the answer on the
+last line of stdout. Anything printed before that shows up as dimmed debug output.
+Run a solution with no part argument to print both parts.

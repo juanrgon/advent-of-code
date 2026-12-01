@@ -1,0 +1,29 @@
+# Rust solutions live next to the Python ones (YYYY/DD/main.rs) and are built as one
+# binary each. `aoc new -l rust` appends the [[bin]] entries at the bottom of this file.
+
+[package]
+name = "aoc-solutions"
+version = "0.1.0"
+edition = "2024"
+publish = false
+autobins = false
+
+[workspace]
+members = ["rust/aoc"]
+
+[dependencies]
+aoc = { path = "rust/aoc" }
+# Add crates for solutions here, e.g. itertools = "0.14"
+
+[profile.release]
+debug = "line-tables-only"
+
+# ---- solutions (managed by `aoc new -l rust`) ----
+
+[[bin]]
+name = "y2024d01"
+path = "2024/01/main.rs"
+
+[[bin]]
+name = "y2024d06"
+path = "2024/06/main.rs"
