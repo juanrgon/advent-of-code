@@ -22,9 +22,10 @@ class Script:
     @classmethod
     def from_filename(cls, script_filename: str) -> Script:
         path = Path(script_filename)
+        day_dir = aoc.paths.day_dir_of(path.absolute()) or path.parent
 
-        day = path.parent.name.lstrip("0")
-        year = path.parent.parent.name
+        day = day_dir.name.lstrip("0")
+        year = day_dir.parent.name
 
         url = f"https://adventofcode.com/{year}/day/{day}"
 
@@ -32,8 +33,8 @@ class Script:
             day=day,
             year=year,
             path=path,
-            prompt_file=path.parent / "readme.md",
-            input_file=path.parent / "input",
+            prompt_file=day_dir / "readme.md",
+            input_file=day_dir / "input",
             prompt_url=f"{url}",
             puzzle_url=f"{url}/input",
             submit_url=f"{url}/answer",

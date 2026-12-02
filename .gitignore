@@ -150,4 +150,5 @@ cython_debug/
 /target/
 /.build/
 /gleam/build/
-/gleam/src/y*d*.gleam
+# Each Gleam day is its own project (YYYY/DD/gleam.toml); build/ is ignored above
+/[0-9][0-9][0-9][0-9]/[0-9][0-9]/manifest.toml

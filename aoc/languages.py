@@ -86,42 +86,45 @@ class Go(Language):
 
 class Gleam(Language):
     """
-    Gleam modules have to live in a project's src/, so the day's main.gleam is symlinked
-    into gleam/src/ as a module named after the day, built, and run on the BEAM.
+    Each Gleam day is its own small Gleam project: YYYY/DD/gleam.toml, with the
+    solution in YYYY/DD/src/main.gleam. The helpers in gleam/ are a path dependency.
 
-    Open the day through the symlink (gleam/src/y2024d06.gleam) to get the language
-    server, since it only understands files inside a project.
+    The language server only works on files that really sit in a project's src/
+    (it doesn't follow symlinks), which is why the file isn't at YYYY/DD/main.gleam.
     """
 
     name = "gleam"
     filename = "main.gleam"
     aliases = ("gl",)
 
+    def solution_file(self, day_dir: Path) -> Path:
+        return day_dir / "src" / self.filename
+
     def build(self, day_dir: Path) -> list[str]:
-        project = TOP / "gleam"
-        module = self._link(day_dir)
-        _check(["gleam", "build", "--no-print-progress"], cwd=project)
+        self.scaffold(day_dir)  # in case main.gleam was created by hand
+        _check(["gleam", "build", "--no-print-progress"], cwd=day_dir)
 
         # A panic still prints its message; just don't leave erl_crash.dump around.
         cmd = ["erl", "-noshell", "-env", "ERL_CRASH_DUMP_SECONDS", "0"]
-        for ebin in sorted((project / "build" / "dev" / "erlang").glob("*/ebin")):
+        for ebin in sorted((day_dir / "build" / "dev" / "erlang").glob("*/ebin")):
             cmd += ["-pa", str(ebin)]
         # The runner appends the part, which lands after -extra.
-        return cmd + ["-eval", f"{module}:main(), halt().", "-extra"]
+        return cmd + ["-eval", "main:main(), halt().", "-extra"]
 
     def scaffold(self, day_dir: Path) -> None:
-        self._link(day_dir)
-
-    def _link(self, day_dir: Path) -> str:
-        """Symlink the day's main.gleam into gleam/src/ and return the module name."""
-        src = TOP / "gleam" / "src"
-        module = _slug(day_dir)
-        # Only link this day, so a half-finished other day can't break the build.
-        for old in src.glob("y*d*.gleam"):
-            old.unlink()
-        target = os.path.relpath(self.solution_file(day_dir), src)
-        (src / f"{module}.gleam").symlink_to(target)
-        return module
+        gleam_toml = day_dir / "gleam.toml"
+        if gleam_toml.exists():
+            return
+        helpers = os.path.relpath(TOP / "gleam", day_dir)
+        gleam_toml.write_text(
+            f'name = "{_slug(day_dir)}"\n'
+            'version = "1.0.0"\n'
+            'target = "erlang"\n'
+            "\n"
+            "[dependencies]\n"
+            'gleam_stdlib = ">= 0.44.0 and < 2.0.0"\n'
+            f'aoc = {{ path = "{helpers}" }}\n'
+        )
 
 
 LANGUAGES: list[Language] = [Python(), Rust(), Go(), Gleam()]

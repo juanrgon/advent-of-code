@@ -26,11 +26,12 @@ def new(year: str, day: str, lang: str):
 
     # Create the script
     script_file = _new_script(year=year, day=day, language=language)
-    language.scaffold(script_file.parent)
+    day_dir = aoc.paths.TOP_LEVEL / str(year) / day.zfill(2)
+    language.scaffold(day_dir)
     print(f"Created script {script_file}!")
 
     # Create the test file. It's shared by every language, so don't clobber it.
-    test_file = script_file.parent / "tests.toml"
+    test_file = day_dir / "tests.toml"
     if not test_file.exists():
         test_file.write_text(
             (aoc.paths.AOC_PKG / "templates" / "script" / test_file.name).read_text()
@@ -93,7 +94,7 @@ def _new_script(
         else:
             raise RuntimeError(f"{language.name} script already exists for {year}-{day}!!!")
 
-    script_dir.mkdir(parents=True, exist_ok=True)
+    script.parent.mkdir(parents=True, exist_ok=True)
 
     script.write_text(
         (aoc.paths.AOC_PKG / "templates" / "script" / script.name).read_text()
