@@ -5,3 +5,10 @@ requires = [
 ]
 
 build-backend = "setuptools.build_meta"
+
+[tool.ty.environment]
+# The env that `uv tool install -e .` made, so `aoc` and its deps resolve
+python = "~/.local/share/uv/tools/aoc"
+
+[tool.ty.src]
+exclude = ["target", ".build", "gleam/build"]
