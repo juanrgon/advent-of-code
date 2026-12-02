@@ -32,7 +32,7 @@ def solution(
             # run the tests. this decorator uses the passed in tests to run the decorated
             # function, and then returns the result of the actual input if the tests
             # pass.
-            f = run_tests(tests_to_run)(f)
+            f = run_tests(tests_to_run, part=part)(f)
 
             # get the input from the website/disk. this decorator will load text from the
             # input file (or download it from adventofcode.com if it doesn't exist) and
