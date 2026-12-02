@@ -17,7 +17,7 @@ import aoc.paths
 @click.option("-y", "--year", type=str, help="Defaults to the current AOC year.")
 @click.option("-d", "--day", type=str, help="Defaults to the latest day with a solution.")
 @click.option(
-    "-l", "--lang", type=str, help="python, rust, go or gleam. Defaults to $AOC_LANG."
+    "-l", "--lang", type=str, help="python, rust, go, gleam or typescript. Defaults to $AOC_LANG."
 )
 @click.option("-p", "--part", type=click.Choice(["1", "2"]), help="Only run one part.")
 @click.option("--no-submit", is_flag=True, help="Don't submit answers.")

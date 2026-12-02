@@ -12,7 +12,7 @@ This repo holds my solutions.
 
 ## Languages
 
-Solutions can be written in Python, Rust, Go, or Gleam. Every day's folder is shared,
+Solutions can be written in Python, Rust, Go, Gleam, or TypeScript. Every day's folder is shared,
 so the input, the prompt, and the examples in `tests.toml` are reused by every language:
 
 ```
@@ -23,6 +23,7 @@ so the input, the prompt, and the examples in `tests.toml` are reused by every l
 ├── main.py
 ├── main.rs
 ├── main.go
+├── main.ts
 ├── gleam.toml   # each Gleam day is its own small Gleam project
 └── src/
     └── main.gleam
@@ -30,6 +31,7 @@ so the input, the prompt, and the examples in `tests.toml` are reused by every l
 
 ```sh
 uv tool install -e .
+bun install                          # TypeScript types (@types/bun) and tsc
 
 aoc new -l rust                      # scaffold the next day (or the next un-ported day)
 aoc run -l rust                      # build, run tests.toml, run the input, submit
@@ -58,6 +60,7 @@ accepted instead of submitting.
 | Rust | `rust/aoc` | cargo. Each day is a `[[bin]]` in the root `Cargo.toml` (added by `aoc new`) |
 | Go | `go/aoc` | `go build` against the root `go.mod` |
 | Gleam | `gleam/src/aoc.gleam` | `brew install gleam` (pulls in Erlang). Each day is its own Gleam project (`gleam.toml` next to `src/main.gleam`, made by `aoc new`) with `gleam/` as a path dependency, run on the BEAM. The file lives in `src/` because the Gleam language server only works on files in a project's `src/`. Only `gleam_stdlib` |
+| TypeScript | `ts/aoc.ts` | `brew install oven-sh/bun/bun`, then `bun install`. Bun runs `main.ts` directly, with no build step. The root `tsconfig.json` (from the [Total TypeScript cheat sheet](https://www.totaltypescript.com/tsconfig-cheat-sheet)) maps `import ... from "aoc"` to `ts/aoc.ts`. Type check with `./node_modules/.bin/tsc` |
 
 Compiled solutions follow one rule: `solution <part> < input` prints the answer on the
 last line of stdout. Anything printed before that shows up as dimmed debug output.

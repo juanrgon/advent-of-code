@@ -11,7 +11,7 @@ import aoc.paths
 @click.option("-y", "--year", type=str)
 @click.option("-d", "--day", type=str)
 @click.option(
-    "-l", "--lang", type=str, help="python, rust, go or gleam. Defaults to $AOC_LANG."
+    "-l", "--lang", type=str, help="python, rust, go, gleam or typescript. Defaults to $AOC_LANG."
 )
 def new(year: str, day: str, lang: str):
     """Create new script for AOC"""

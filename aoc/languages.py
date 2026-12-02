@@ -7,7 +7,8 @@ Python runner can drive them:
 
     <solution binary> <part> < input   ->   answer on the last line of stdout
 
-The per-language helper libraries (rust/aoc, go/aoc, gleam/src/aoc.gleam) implement that.
+The per-language helper libraries (rust/aoc, go/aoc, gleam/src/aoc.gleam, ts/aoc.ts)
+implement that.
 """
 
 from __future__ import annotations
@@ -127,7 +128,21 @@ class Gleam(Language):
         )
 
 
-LANGUAGES: list[Language] = [Python(), Rust(), Go(), Gleam()]
+class TypeScript(Language):
+    """
+    Bun runs main.ts directly, with no build step. The root tsconfig.json maps
+    `import ... from "aoc"` to ts/aoc.ts, and Bun follows the same mapping.
+    """
+
+    name = "typescript"
+    filename = "main.ts"
+    aliases = ("ts", "bun")
+
+    def build(self, day_dir: Path) -> list[str]:
+        return ["bun", str(self.solution_file(day_dir))]
+
+
+LANGUAGES: list[Language] = [Python(), Rust(), Go(), Gleam(), TypeScript()]
 
 
 def get(name: str | None) -> Language:
