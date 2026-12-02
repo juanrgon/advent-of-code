@@ -100,10 +100,10 @@ def _execute(cmd: list[str], part: int, text: str) -> tuple[str, float]:
 def _resolve_day_dir(year: str | None, day: str | None, language) -> Path:
     top = aoc.paths.TOP_LEVEL
 
-    # Inside a day folder? Use it.
-    cwd = Path(os.getcwd()).resolve()
-    if not year and not day and cwd.parent.parent == top.resolve() and cwd.name.isdigit():
-        return cwd
+    # Inside a day folder (or below it, like a Gleam day's src/)? Use it.
+    here = aoc.paths.day_dir_of(Path(os.getcwd()).resolve())
+    if not year and not day and here and here.parent.parent == top.resolve():
+        return here
 
     from aoc.cli.commands.new import _get_year
 

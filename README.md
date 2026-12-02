@@ -23,7 +23,9 @@ so the input, the prompt, and the examples in `tests.toml` are reused by every l
 ├── main.py
 ├── main.rs
 ├── main.go
-└── main.gleam
+├── gleam.toml   # each Gleam day is its own small Gleam project
+└── src/
+    └── main.gleam
 ```
 
 ```sh
@@ -55,7 +57,7 @@ accepted instead of submitting.
 | Python | `aoc/` | `@aoc.solution` decorators (unchanged) |
 | Rust | `rust/aoc` | cargo. Each day is a `[[bin]]` in the root `Cargo.toml` (added by `aoc new`) |
 | Go | `go/aoc` | `go build` against the root `go.mod` |
-| Gleam | `gleam/src/aoc.gleam` | `brew install gleam` (pulls in Erlang). `aoc new` and `aoc run` symlink the day's `main.gleam` into the `gleam/` project as `gleam/src/y2024d06.gleam`, build it, and run it on the BEAM. Edit the day through that symlink to get the Gleam language server. Only `gleam_stdlib` |
+| Gleam | `gleam/src/aoc.gleam` | `brew install gleam` (pulls in Erlang). Each day is its own Gleam project (`gleam.toml` next to `src/main.gleam`, made by `aoc new`) with `gleam/` as a path dependency, run on the BEAM. The file lives in `src/` because the Gleam language server only works on files in a project's `src/`. Only `gleam_stdlib` |
 
 Compiled solutions follow one rule: `solution <part> < input` prints the answer on the
 last line of stdout. Anything printed before that shows up as dimmed debug output.
