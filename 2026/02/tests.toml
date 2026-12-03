@@ -1,0 +1,36 @@
+[[1]]
+input = """
+obbvb
+"""
+solution = 16
+
+[[1]]
+input = """
+roygbv
+"""
+solution = 11
+
+[[2]]
+input = """
+rybryb
+"""
+solution = 32
+
+[[2]]
+input = """
+vrvbvg
+"""
+solution = 33
+
+[[2]]
+input = """
+groovyyoyo
+"""
+solution = 55
+
+
+[[2]]
+input = """
+roygbvroygbvroygbv
+"""
+solution = 103
