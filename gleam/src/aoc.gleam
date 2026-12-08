@@ -222,3 +222,139 @@ pub fn counter(xs: List(a)) -> Dict(a, Int) {
     })
   })
 }
+
+// --- Pretty printing -------------------------------------------------------
+
+/// Like `echo`, but splits long values across lines. Prints to stderr, so the
+/// answer on stdout is left alone, and returns the value so it fits in a pipe:
+///
+/// ```gleam
+/// buttons |> aoc.pprint |> list.length
+/// ```
+pub fn pprint(value: a) -> a {
+  io.println_error(pretty(value))
+  value
+}
+
+/// The text `echo` would print for `value`, split across lines so each line
+/// fits in 80 columns where it can.
+pub fn pretty(value: a) -> String {
+  let #(items, _, _) =
+    parse_inspected(string.to_graphemes(string.inspect(value)), "", [], [])
+  items
+  |> list.map(render_item(_, 0))
+  |> string.join(", ")
+}
+
+const pretty_width = 80
+
+// string.inspect output, split into brackets and the comma-separated items in
+// them. A group's `open` keeps any text in front of the bracket, like
+// "Button(" or "#(".
+type Doc {
+  Text(String)
+  Group(open: String, items: List(List(Doc)), close: String)
+}
+
+// Reads items until a closing bracket or the end. Returns the items, the
+// closing bracket ("" at the end), and the text after it.
+fn parse_inspected(
+  chars: List(String),
+  text: String,
+  item: List(Doc),
+  items: List(List(Doc)),
+) -> #(List(List(Doc)), String, List(String)) {
+  case chars {
+    [] -> #(finish_items(text, item, items), "", [])
+    ["\"", ..rest] -> {
+      let #(s, rest) = read_string_literal(rest, "\"")
+      parse_inspected(rest, text <> s, item, items)
+    }
+    [c, ..rest] if c == "(" || c == "[" || c == "{" -> {
+      let #(inner, close, rest) = parse_inspected(rest, "", [], [])
+      parse_inspected(rest, "", [Group(text <> c, inner, close), ..item], items)
+    }
+    [c, ..rest] if c == ")" || c == "]" || c == "}" -> #(
+      finish_items(text, item, items),
+      c,
+      rest,
+    )
+    [",", ..rest] -> {
+      let items = [finish_item(text, item), ..items]
+      parse_inspected(list.drop_while(rest, fn(c) { c == " " }), "", [], items)
+    }
+    [c, ..rest] -> parse_inspected(rest, text <> c, item, items)
+  }
+}
+
+// Copies a string literal as is, so brackets and commas inside it are ignored
+fn read_string_literal(
+  chars: List(String),
+  acc: String,
+) -> #(String, List(String)) {
+  case chars {
+    [] -> #(acc, [])
+    ["\\", c, ..rest] -> read_string_literal(rest, acc <> "\\" <> c)
+    ["\"", ..rest] -> #(acc <> "\"", rest)
+    [c, ..rest] -> read_string_literal(rest, acc <> c)
+  }
+}
+
+fn finish_item(text: String, item: List(Doc)) -> List(Doc) {
+  case text {
+    "" -> list.reverse(item)
+    _ -> list.reverse([Text(text), ..item])
+  }
+}
+
+fn finish_items(
+  text: String,
+  item: List(Doc),
+  items: List(List(Doc)),
+) -> List(List(Doc)) {
+  [finish_item(text, item), ..items]
+  |> list.reverse
+  |> list.filter(fn(i) { i != [] })
+}
+
+fn flat_doc(doc: Doc) -> String {
+  case doc {
+    Text(s) -> s
+    Group(open, items, close) ->
+      open <> string.join(list.map(items, flat_item), ", ") <> close
+  }
+}
+
+fn flat_item(item: List(Doc)) -> String {
+  item |> list.map(flat_doc) |> string.concat
+}
+
+fn fits(s: String, indent: Int) -> Bool {
+  indent + string.length(s) <= pretty_width
+}
+
+fn render_item(item: List(Doc), indent: Int) -> String {
+  let flat = flat_item(item)
+  case fits(flat, indent) {
+    True -> flat
+    False -> item |> list.map(render_doc(_, indent)) |> string.concat
+  }
+}
+
+// A group that doesn't fit puts each item on its own line, one level deeper
+fn render_doc(doc: Doc, indent: Int) -> String {
+  let flat = flat_doc(doc)
+  case doc, fits(flat, indent) {
+    Text(s), _ -> s
+    _, True -> flat
+    Group(open, [], close), False -> open <> close
+    Group(open, items, close), False -> {
+      let pad = string.repeat(" ", indent + 2)
+      let lines =
+        items
+        |> list.map(fn(i) { pad <> render_item(i, indent + 2) <> ",\n" })
+        |> string.concat
+      open <> "\n" <> lines <> string.repeat(" ", indent) <> close
+    }
+  }
+}
